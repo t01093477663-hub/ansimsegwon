@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="공공데이터 기반 서울 골목 단위 주거 쾌적도 지도"><meta name="theme-color" content="#1c1838">
+<title>안심세권</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;600;800&display=swap">
+<style>[hidden]{display:none!important}
+:root{color-scheme:dark;--bg:#1c1838;--card:#282348;--line:#474070;--ink:#f5f2ff;--sub:#bdb5dd;--btn:#f5f2ff;--btnk:#1c1838;--ok:#3ecf9b;--mid:#ffc247;--bad:#ff6a5e;--lbl:#cfc8ee;--land:#2a2450;--green:#1f4a47;--forest:#1a3d40;--water:#17386b;--wtx:#8db8f2;--road:#1a1536;--road2:#3c346e;--rail:#453d75;--edge:#8f86c4}
+:root.day{color-scheme:light;--bg:#f4f1fb;--card:#fff;--line:#d5cee6;--ink:#1c1838;--sub:#5b5380;--btn:#1c1838;--btnk:#fff;--ok:#0b7f58;--mid:#8f5a00;--bad:#c4281c;--lbl:#4a4270;--land:#e9e4f3;--green:#c3e2c0;--forest:#aed4b0;--water:#a3cdf3;--wtx:#1f5f9e;--road:#fff;--road2:#fffdf6;--rail:#cfc7e0;--edge:#7c70a8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+#app{height:100%;display:flex;flex-direction:column;max-width:1240px;margin:auto}
+claude-header{display:flex;align-items:center;gap:10px;min-height:48px;padding:2px max(12px,env(safe-area-inset-right,0px)) 2px max(16px,env(safe-area-inset-left,0px));flex:none}
+h1{font-size:21px;font-weight:800;margin:0;letter-spacing:-.03em;white-space:nowrap}#gs{height:42px;max-width:8.2em;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 8px;font-size:16px;font-weight:600}
+.seg{display:flex;margin-left:auto;border:1px solid var(--line);border-radius:22px;padding:2px;flex:none}.seg button{min-height:38px;padding:0 12px;border-radius:20px;font-weight:600}.seg [aria-pressed=true]{background:var(--btn);color:var(--btnk)}
+main{flex:1;position:relative;min-height:0}
+.pane{position:absolute;inset:0;overflow:auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));background:var(--bg)}
+.pane>*{max-width:680px;margin-inline:auto}
+#map{overflow:hidden;padding:0}#map>*{max-width:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#find{position:absolute;top:8px;left:12px;right:12px;max-width:520px;margin:0;z-index:3}
+#q{width:100%;height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 48px 0 16px;font-size:16px}
+#qx{position:absolute;right:2px;top:3px;width:44px;font-size:20px;color:var(--sub)}
+#sug{list-style:none;margin:6px 0 0;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;max-height:46vh;overflow:auto}
+#sug button{display:block;width:100%;text-align:left;padding:8px 10px;border-radius:9px}#sug button:hover{background:var(--bg)}#sug small{color:var(--sub);display:block}
+#chips{position:absolute;top:66px;left:0;right:0;padding:0 12px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;z-index:2}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:0 13px;font-size:14px;color:var(--sub);min-height:44px}.chip[aria-pressed=true]{background:var(--btn);color:var(--btnk);border-color:var(--btn);font-weight:600}
+#key{position:absolute;left:12px;bottom:12px;background:var(--card);border-radius:12px;padding:7px 11px;font-size:13px;display:flex;gap:10px;z-index:1}#key i,.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px}
+#zoom{position:absolute;right:12px;bottom:12px;display:grid;gap:6px;z-index:1}#zoom button{width:46px;height:46px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:22px}
+#sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--card);border-radius:22px 22px 0 0;max-height:64%;overflow:auto;padding:6px 18px 22px;box-shadow:0 -6px 24px #0004}
+.top{position:sticky;top:-6px;background:var(--card);display:flex;align-items:center;gap:8px;padding-block:6px;z-index:1}.top h2{flex:1;margin:0;font-size:18px;line-height:1.3}
+.big{display:flex;align-items:center;gap:16px;margin:2px 0 12px}.big b{flex:none;white-space:nowrap;overflow-wrap:normal;font-size:62px;font-weight:800;line-height:1;letter-spacing:-.05em}.big strong{font-size:20px;display:block}.big span{color:var(--sub);font-size:14px}
+.bar{display:grid;grid-template-columns:5.2em minmax(0,1fr) 2.2em;gap:10px;align-items:center;font-size:15px;margin:7px 0}.bar div{height:10px;border-radius:5px;background:var(--line)}.bar i{display:block;height:100%;border-radius:5px}.bar b{text-align:right}
+h2{font-size:26px;line-height:1.2;margin:4px 0 8px;letter-spacing:-.03em}h3{font-size:16px;margin:20px 0 6px}
+ol.three{list-style:none;margin:0;padding:0}ol.three li{padding:9px 0 9px 20px;position:relative;border-top:1px solid var(--line)}ol.three .dot{position:absolute;left:0;top:16px}ol.three small{display:block;color:var(--sub);font-size:14px}
+.check label{display:flex;gap:10px;padding:8px 0;align-items:flex-start}.check input{width:22px;height:22px;flex:none;margin:1px 0}
+.note{font-size:14px;color:var(--sub)}
+.go{background:var(--btn);color:var(--btnk);font-weight:800;border-radius:14px;padding:12px 18px;width:100%;min-height:54px;font-size:17px}.alt{border:1px solid var(--line);border-radius:12px;padding:0 14px;font-weight:600}
+nav{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);flex:none;padding-bottom:env(safe-area-inset-bottom,0px)}nav button{min-height:54px;color:var(--sub);font-weight:600;font-size:15px}nav [aria-current=page]{color:var(--ink);font-weight:800;box-shadow:inset 0 3px var(--ink)}
+.pre{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.sl{display:grid;grid-template-columns:5.2em minmax(0,1fr) 3em;gap:10px;align-items:center;min-height:44px}.sl input{width:100%;accent-color:var(--ink)}
+.rank{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:4px 10px;width:100%;text-align:left;padding:13px 0;border-top:1px solid var(--line);align-items:center}.rank>b{font-size:20px}.rank .n{font-size:26px;font-weight:800}.rank small{grid-column:2/4;color:var(--sub);font-size:14px}.rank .t{font-weight:600;font-size:17px}
+.f{display:grid;gap:10px}.f input,.f textarea,.f select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px;font-size:16px;min-height:48px}
+.rv{border-top:1px solid var(--line);padding:11px 0}.rv small{color:var(--sub);display:block}.rv .row{display:flex;gap:8px;align-items:center}.rv .row button{margin-left:auto;color:var(--sub);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:8px 6px 8px 0;border-top:1px solid var(--line);vertical-align:top}th{white-space:nowrap;padding-right:14px}
+#hi{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;justify-content:flex-end;padding:20px max(20px,env(safe-area-inset-right,0px)) 26px max(20px,env(safe-area-inset-left,0px));background:linear-gradient(#1c183800 12%,#1c1838d9 44%,#1c1838 66%);color:#f5f2ff}
+#hi>*{max-width:560px;width:100%;margin-inline:auto}#hi h2{font-size:clamp(31px,8.6vw,46px);line-height:1.14;font-weight:800;margin-block:0 10px}#hi p{margin-block:0 14px;color:#d9d2f3}#hi ul{padding:0;margin-block:0 18px;list-style:none;display:grid;gap:5px;font-size:15px}#hi .go{background:#f5f2ff;color:#1c1838}#hi .lk{color:#f5f2ff;text-decoration:underline}
+#load{position:absolute;left:50%;transform:translateX(-50%);top:122px;margin:0;background:var(--card);border-radius:12px;padding:8px 14px;font-size:14px;z-index:5;white-space:nowrap}
+@media(min-width:820px){#sheet{left:auto;right:12px;top:8px;bottom:12px;width:400px;max-height:none;border-radius:20px}#sheet:not([hidden])~#zoom{right:424px}}
+</style></head><body>
+<div id="app">
+<claude-header><h1>안심세권</h1><select id="gs" aria-label="구 선택"><option value="">서울 전체</option></select><div class="seg" role="group" aria-label="시간대"><button id="tN" aria-pressed="true">밤</button><button id="tD" aria-pressed="false">낮</button></div></claude-header>
+<main>
+<section class="pane" id="map" aria-label="지도">
+<canvas id="cv" role="img" aria-label="서울 골목 쾌적도 히트맵. 누르면 그 자리의 점수가 열립니다."></canvas>
+<p id="load">서울 데이터를 불러오는 중</p>
+<form id="find" role="search"><input id="q" autocomplete="off" placeholder="주소, 역, 건물 이름으로 찾기" aria-label="주소 찾기"><button type="button" id="qx" aria-label="지우기" hidden>×</button><ul id="sug" hidden></ul></form>
+<div id="chips"></div>
+<div id="sheet" hidden></div>
+<div id="key"><span><i style="background:var(--ok)"></i>안심</span><span><i style="background:var(--mid)"></i>주의</span><span><i style="background:var(--bad)"></i>위험</span></div>
+<div id="zoom"><button id="zi" aria-label="확대">+</button><button id="zo" aria-label="축소">−</button></div>
+</section>
+<section class="pane" id="rec" hidden><h2>나에게 맞는 동네</h2><p class="note" id="recn"></p><div class="pre" id="sc"></div><div class="pre" id="pre"></div><div id="sls"></div><div id="ranks"></div></section>
+<section class="pane" id="say" hidden><h2>살아본 사람의 한 줄</h2><p class="note">공공데이터에 아직 없는 밤 소음, 꺼진 조명, 공사 소식을 알려주세요. 로그인한 모두에게 보이며 이름은 표시하지 않습니다. 상호나 개인정보는 적지 마세요.</p>
+<form class="f" id="rf"><div class="note" id="rw"></div><select id="rk" aria-label="종류"><option>밤길이 어두워요</option><option>밤에 시끄러워요</option><option>공사·재개발 중이에요</option><option>조용하고 좋아요</option><option>밤길이 밝아요</option></select><textarea id="rt" maxlength="80" rows="2" placeholder="예: 11시 이후 오토바이 소리가 잦아요 (80자)" aria-label="한 줄 후기"></textarea><button class="go">지도에 제보하기</button><p class="note" id="rm" role="status"></p></form><div id="rl"></div></section>
+<section class="pane" id="info" hidden><h2>점수는 이렇게 나와요</h2>
+<p>서울의 생활권을 50m 칸 <b id="nc"></b>개로 나눠 반경 200m 안팎의 공공데이터를 셌습니다. 점수는 서울 안에서 비교한 상대 점수이고, 60점 이상은 안심, 45~59점은 주의, 45점 미만은 위험으로 표시합니다.</p>
+<table><tr><th>안전</th><td>보안등과 방범 CCTV 밀도, 편의점·안심귀갓길·경찰서까지 거리, 밤에는 주점·노래방 밀집도</td></tr><tr><th>정숙</th><td>주점·노래방·음식점 밀집도와, 전국 소음측정망 546곳으로 학습한 소음 환경 예측 (낮에는 상권 활동과 정비소·주유소)</td></tr><tr><th>편의</th><td>편의점, 마트, 음식점, 카페, 병원·약국, 세탁, 운동·분식</td></tr></table>
+<h3>꼭 알아두세요</h3>
+<p>실제 범죄 건수나 측정한 소음(dB)이 아닙니다. ‘위험’은 시설이 적거나 유흥가가 가깝다는 뜻이지 범죄가 난다는 뜻이 아닙니다.</p>
+<p>보안등은 구청이 관리하는 골목 등만 셉니다. 큰길 가로등과 아파트 단지 조명이 빠져 있어, 단지나 큰길 옆은 실제보다 낮게 나올 수 있습니다.</p>
+<p id="miss"></p><p>CCTV와 보안등을 등록하는 방식이 구마다 달라, 다른 구끼리의 작은 점수 차이는 큰 의미가 없습니다. 안심지킴이집은 구마다 자료가 달라 점수에는 넣지 않고 지도에만 표시합니다.</p>
+<p>소음 환경 모델은 랜덤 포레스트입니다. 교차검증 AUC 0.88, 처음 보는 시군구에서는 약 0.84였습니다. 지도의 강, 숲, 공원, 도로 모양은 서울시 공간정보로 그렸고, 길 이름의 위치는 주소로 추정했습니다. 도로에는 계획만 있고 아직 없는 길이 일부 섞여 있을 수 있습니다.</p>
+<h3>데이터 출처</h3>
+<table><tr><td>구별 보안등</td><td>공공데이터포털 전국보안등정보표준데이터, 20개 구 173,895곳, 2025-11 ~ 2026-11</td></tr><tr><td>바탕 지도</td><td>서울 열린데이터광장 생태현황도(2025), 도시계획시설 도로·공간시설·교통시설(2026-09)</td></tr><tr><td>전국 CCTV</td><td>제공 파일, 2026-12</td></tr><tr><td>상가(상권)정보</td><td>소상공인시장진흥공단 2026-09</td></tr><tr><td>소음측정망 지점</td><td>한국환경공단 2025-12</td></tr><tr><td>안심지킴이집</td><td>구로구 2026-06, 다른 구는 안심귀갓길 연계 지킴이집 2022</td></tr><tr><td>안심귀갓길</td><td>서울 열린데이터광장 2022</td></tr><tr><td>경찰서 위치</td><td>제공 파일, 추정 좌표</td></tr></table>
+<form id="sf" hidden></form><div id="own" hidden><h3>운영자용: 사업성 지표</h3><p id="ows"></p></div>
+</section>
+<div id="hi"><h2>밤길 위험과 소음, 이사 전 1분 만에 점수로 확인하세요!</h2><p>공공데이터 기반 자취생 맞춤형 골목 단위 주거 쾌적도 분석 지도</p><ul><li>낮에 봐서는 모르는 밤길과 소음을 미리 확인</li><li>주소 하나로 동네 쾌적도를 한 번에 파악</li><li>내 생활에 맞는 원룸촌 추천</li></ul><button class="go" id="cta">우리 집 쾌적도 무료로 진단받기</button><button class="lk" id="look">지도 먼저 둘러보기</button></div>
+</main>
+<nav id="nav"><button data-p="map" aria-current="page">지도</button><button data-p="rec">동네 추천</button><button data-p="info">안내</button></nav>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),root=document.documentElement,el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+const store={get(k){try{return JSON.parse(localStorage.getItem('as_'+k))}catch{return null}},set(k,v){try{localStorage.setItem('as_'+k,JSON.stringify(v))}catch{}}}
+const P={'골고루':[40,35,25],'야간 치안 우선':[70,20,10],'숙면 우선':[20,70,10],'슬세권 우선':[20,20,60]}
+let I=null,cur=-1,ovc,ovm=new Map,scope='all',night=true,W=store.get('w')||P['골고루'],layer='all',show={lamp:true,cctv:false,night:false},pin=null,reviews=[],V={x:14000,y:9000,s:.01},db=null,uid=null
+if(!Array.isArray(W)||W.length!==3)W=P['골고루']
+const types=["한적한 외곽형", "번화가형", "단지·큰길형", "조용한 주택가형", "생활 골목형"]
+const S=c=>({a:night?c[2]:c[3],q:night?c[4]:c[5],v:c[6]})
+const tot=c=>{const s=S(c),w=W[0]+W[1]+W[2]||1;return Math.round((s.a*W[0]+s.q*W[1]+s.v*W[2])/w)}
+const val=c=>layer==='all'?tot(c):S(c)[layer]
+const zone=v=>v>=60?['안심','--ok']:v>=45?['주의','--mid']:['위험','--bad']
+const cc=new Map,css=n=>{if(!cc.has(n))cc.set(n,getComputedStyle(root).getPropertyValue(n).trim());return cc.get(n)}
+const cv=$('cv'),fg=cv.getContext('2d'),sc=document.createElement('canvas'),g=sc.getContext('2d');let VW=0,VH=0,shot=null
+const X=x=>VW/2+(x-V.x)*V.s,Y=y=>VH/2-(y-V.y)*V.s
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
+const col=v=>{const r=[255,92,80],m=[255,194,71],k=[46,190,140];return v<=52?mix(r,m,Math.max(0,(v-34)/18)):mix(m,k,Math.min(1,(v-52)/14))}
+const C=new Map,wait=new Map
+function bake(w,h,cells,f){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h);for(const k of cells){const [a,b]=f(k),i=((h-1-b)*w+a)*4,p=col(val(k));im.data[i]=p[0];im.data[i+1]=p[1];im.data[i+2]=p[2];im.data[i+3]=255}x.putImageData(im,0,0);return c}
+const heatOf=D=>{const b=D.box;D.heat=bake((b[2]-b[0])/50,(b[3]-b[1])/50,D.cells,k=>[(k[0]-25-b[0])/50,(k[1]-25-b[1])/50])}
+const OX=-25,OY=-35,ON=200,OM=170
+const heatAll=()=>{ovc=bake(ON,OM,I.ov,k=>[k[0]-OX,k[1]-OY])}
+const toast=s=>{$('load').hidden=!s;if(s)$('load').textContent=s}
+function load(g){if(C.has(g)){const D=C.get(g);C.delete(g);C.set(g,D);return Promise.resolve(D)}if(wait.has(g))return wait.get(g);toast(I.gus[g][0]+' 골목을 불러오는 중');const p=(async()=>{try{const q=await fetch('gu/'+g+'.json');if(!q.ok)throw 0;const D=await q.json();D.box=I.gus[g][1];D.g=g;heatOf(D);C.set(g,D);for(const k of C.keys()){if(C.size<=5)break;if(k!==cur&&k!==g&&k!==(pin&&pin.g))C.delete(k)}heatAll();draw();toast('');return D}catch{toast(I.gus[g][0]+' 데이터를 불러오지 못했어요. 다시 눌러주세요.');return null}finally{wait.delete(g)}})();wait.set(g,p);return p}
+function guAt(x,y){const a=Math.floor(x/200),b=Math.floor(y/200);for(let r=0;r<4;r++)for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){if(Math.max(Math.abs(i),Math.abs(j))!==r)continue;const k=ovm.get((a+i)+','+(b+j));if(k!=null)return k}return -1}
+function mark(g){cur=g;$('gs').value=g<0?'':g;recs()}
+let idle;const settle=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(!I||V.s<.075||$('map').hidden)return;let g=guAt(V.x,V.y);if(pin&&pin.g>=0&&Math.hypot(pin.x-V.x,pin.y-V.y)<Math.max(300,.35*cv.clientHeight/V.s))g=pin.g;if(g<0)return;if(g!==cur)mark(g);load(g)},220)}
+function fit(b){V.x=(b[0]+b[2])/2;V.y=(b[1]+b[3])/2;V.s=Math.min(cv.clientWidth/(b[2]-b[0]),(cv.clientHeight-130)/(b[3]-b[1]))*.96;V.y+=50/V.s;clamp();draw()}
+const seoul=()=>fit([-4300,-4800,33200,24600])
+$('gs').onchange=e=>{const v=e.target.value;pin=null;report();if(v===''){mark(-1);seoul()}else{mark(+v);fit(I.gus[+v][1]);load(+v)}go('map');$('hi').hidden=true}
+let raf=0;const draw=(pan)=>{if(pan!==true)shot=null;if(!raf)raf=requestAnimationFrame(()=>{raf=0;paint()});settle()}
+function line(p){g.beginPath();for(let i=0;i<p.length;i+=2)i?g.lineTo(X(p[i]),Y(p[i+1])):g.moveTo(X(p[i]),Y(p[i+1]))}
+function dots(a,r,c){const w=VW,h=VH,e=css('--road');g.fillStyle=c;g.strokeStyle=e;g.lineWidth=1;for(let i=0;i<a[0].length;i++){const x=X(a[0][i]),y=Y(a[1][i]);if(x<-9||y<-9||x>w+9||y>h+9)continue;g.beginPath();g.arc(x,y,r,0,7);g.fill();if(r>2.5)g.stroke()}}
+// 보안등: 밤에는 바닥을 비추는 빛, 낮에는 작은 점
+const spr=document.createElement('canvas');spr.width=spr.height=64;{const x=spr.getContext('2d'),q=x.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,250,235,.5)');q.addColorStop(.25,'rgba(255,248,230,.2)');q.addColorStop(.6,'rgba(255,246,225,.05)');q.addColorStop(1,'rgba(255,246,225,0)');x.fillStyle=q;x.fillRect(0,0,64,64)}
+function lamps(a){const w=VW,h=VH,R=Math.max(4,Math.min(26,V.s*26)),c=Math.max(.6,Math.min(3,V.s*3.6)),p=[],seen=new Set;for(let i=0;i<a[0].length;i++){const x=X(a[0][i]),y=Y(a[1][i]);if(x<-R||y<-R||x>w+R||y>h+R)continue;const k=Math.round(a[0][i]/4)*1e5+Math.round(a[1][i]/4);if(seen.has(k))continue;seen.add(k);p.push(x,y)}
+if(night&&V.s>.12){for(let i=0;i<p.length;i+=2)g.drawImage(spr,p[i]-R,p[i+1]-R,R*2,R*2);}
+g.globalAlpha=V.s<.12?.6:1;g.fillStyle=night?'#fff8e2':'#5b4a78';g.beginPath();for(let i=0;i<p.length;i+=2){g.moveTo(p[i]+c,p[i+1]);g.arc(p[i],p[i+1],c,0,7)}g.fill();g.globalAlpha=1}
+// 바탕 지도: 물, 숲, 공원, 도로 면
+let B=null;const M=new Map,TS=2500
+const path=o=>{const p=new Path2D;for(const a of o){let x=a[0],y=a[1];p.moveTo(x,y);for(let i=2;i<a.length;i+=2)p.lineTo(x+=a[i],y+=a[i+1]);p.closePath()}return p}
+const paths=o=>Object.fromEntries(Object.entries(o).filter(([k])=>k!=='tiles').map(([k,v])=>[k,k==='gu'?v.map(path):path(v)]))
+fetch('base.json').then(q=>q.ok?q.json():null).then(o=>{if(!o)return;B=paths(o);B.has=new Set(o.tiles);draw()}).catch(()=>{})
+function tiles(w,h){const o=[],a=V.x-w/2/V.s,b=V.x+w/2/V.s,c=V.y-h/2/V.s,d=V.y+h/2/V.s;let all=true;for(let i=Math.floor(a/TS);i<=Math.floor(b/TS);i++)for(let j=Math.floor(c/TS);j<=Math.floor(d/TS);j++){const k=i+'_'+j;if(!B.has.has(k))continue;const m=M.get(k);if(m&&m.r){M.delete(k);M.set(k,m);o.push(m)}else{all=false;if(!m){const f=(i>>1)+'_'+(j>>1),ks=[0,1,2,3].map(n=>((i>>1)*2+(n&1))+'_'+((j>>1)*2+(n>>1))).filter(n=>B.has.has(n)&&!M.has(n));for(const n of ks)M.set(n,{});fetch('m/'+f+'.json').then(q=>q.ok?q.json():Promise.reject()).then(v=>{for(const n of ks)M.set(n,{r:new Path2D,...paths(v[n])});draw()}).catch(()=>setTimeout(()=>{for(const n of ks)M.delete(n);draw()},5000))}}}for(const [k,m] of M){if(M.size<=60)break;if(m.r&&!o.includes(m))M.delete(k)}return[o,all]}
+const hv=document.createElement('canvas'),hg=hv.getContext('2d')
+function tag(t,x,y,c,halo,size,bold){g.font=(bold?'800 ':'600 ')+size+'px "Gothic A1",sans-serif';g.textAlign='center';g.lineWidth=4;g.lineJoin='round';g.strokeStyle=halo;g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)}
+const RIV=[[4600,11400,.62],[13150,4700,.42],[19600,6500,-.2],[25200,6600,-.45]]
+function rot(t,x,y,a,c,z){g.save();g.translate(x,y);g.rotate(a);tag(t,0,z*.35,c,css(t==='한강'?'--water':'--bg'),z);g.restore()}
+function paint(){if(!I)return;const d=Math.min(devicePixelRatio||1,3),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const a=Math.round(w*d),b=Math.round(h*d);if(cv.width!==a||cv.height!==b){cv.width=a;cv.height=b;shot=null}
+const ox=shot?(V.x-shot.x)*V.s:0,oy=shot?(shot.y-V.y)*V.s:0;const k=shot?V.s/shot.s:1,pinch=ps.size>1&&k>.6&&k<1.8;if(!shot||(k!==1&&!pinch)||Math.abs(ox)>w*.2||Math.abs(oy)>h*.2){scene(w,h,d);shot={x:V.x,y:V.y,s:V.s};fg.drawImage(sc,-Math.round((sc.width-a)/2),-Math.round((sc.height-b)/2))}else{fg.fillStyle=css('--bg');fg.fillRect(0,0,a,b);if(k===1)fg.drawImage(sc,-Math.round((sc.width-a)/2+ox*d),-Math.round((sc.height-b)/2+oy*d));else fg.drawImage(sc,a/2-ox*d-sc.width*k/2,b/2-oy*d-sc.height*k/2,sc.width*k,sc.height*k)}}
+function scene(cw,ch,d){const w=VW=Math.round(cw*1.4),h=VH=Math.round(ch*1.4),a=Math.round(w*d),b=Math.round(h*d);if(sc.width!==a||sc.height!==b){sc.width=a;sc.height=b}g.setTransform(d,0,0,d,0,0);const bg=css('--bg'),ink=css('--ink'),lbl=css('--lbl');g.fillStyle=bg;g.fillRect(0,0,w,h)
+const L=[...C.values()].filter(D=>{const b=D.box;return X(b[2])>-20&&X(b[0])<w+20&&Y(b[1])>-20&&Y(b[3])<h+20})
+const world=()=>g.setTransform(d*V.s,0,0,-d*V.s,d*(w/2-V.x*V.s),d*(h/2+V.y*V.s)),scr=()=>g.setTransform(d,0,0,d,0,0)
+if(B){world();g.fillStyle=css('--land');g.fill(B.land,'evenodd');scr()}
+// 점수 색은 따로 한 장에 부드럽게 그린 뒤 한 번에 얹는다
+if(hv.width!==w||hv.height!==h){hv.width=w;hv.height=h}hg.clearRect(0,0,w,h);hg.imageSmoothingEnabled=true;hg.imageSmoothingQuality='high';hg.drawImage(ovc,X(OX*200),Y((OY+OM)*200),ON*200*V.s,OM*200*V.s);for(const D of L){const b=D.box;hg.drawImage(D.heat,X(b[0]),Y(b[3]),(b[2]-b[0])*V.s,(b[3]-b[1])*V.s)}
+g.save();if(B){world();g.clip(B.land,'evenodd');scr()}g.globalAlpha=night?.62:.6;g.drawImage(hv,0,0,w,h);g.restore()
+g.lineCap=g.lineJoin='round'
+if(B){const z=V.s>.045,[T,all]=z?tiles(w,h):[[],false],lay=(k,c,a=1,lw=0)=>{g.globalAlpha=a;g.fillStyle=g.strokeStyle=css(c);g.lineWidth=lw/V.s;for(const m of all?T:[B,...T])if(m[k]){g.fill(m[k],'evenodd');if(lw)g.stroke(m[k])}g.globalAlpha=1}
+if(V.s>.11){g.strokeStyle=css('--road');g.globalAlpha=night?.6:.85;g.lineWidth=Math.max(.8,V.s*4.2);for(const D of L)for(const [n,m,p] of D.roads)if(!m){line(p);g.stroke()}g.globalAlpha=1}
+world();lay('f','--forest');lay('g','--green');lay('w','--water');lay('t','--rail');lay('r','--road');lay('R','--road2',V.s<.025?.75:1,V.s<.025?.35:0)
+g.strokeStyle=css('--edge');g.globalAlpha=night?.55:.6;g.lineWidth=(V.s<.03?1:1.6)/V.s;if(V.s>.03)g.setLineDash([7/V.s,5/V.s]);for(const p of B.gu)g.stroke(p);g.setLineDash([]);if(cur>=0&&V.s<.12){g.globalAlpha=1;g.strokeStyle=ink;g.lineWidth=2.2/V.s;g.stroke(B.gu[cur])}g.globalAlpha=1;scr()}
+g.strokeStyle=ink;g.setLineDash([2,6]);g.lineWidth=V.s>.07?3:1.5;for(const D of L)for(const r of D.routes){if(V.s<.025)break;line(r[2]);g.stroke()}g.setLineDash([])
+const big=Math.max(1.4,Math.min(5,V.s*14));for(const D of L){if(show.lamp&&V.s>.055)lamps(D.lamp)
+if(show.cctv)dots(D.cctv,big,night?'#7cc8ff':'#1565c0')
+if(show.night)dots(D.night,big,night?'#ff8ad1':'#b0157a')}
+g.fillStyle=ink;if(V.s>.05)for(const D of L)for(let i=0;i<D.kj[0].length;i++){const x=X(D.kj[0][i]),y=Y(D.kj[1][i]),r=V.s>.12?7:4;g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r,y-r/4);g.lineTo(x+r*.7,y+r);g.lineTo(x-r*.7,y+r);g.lineTo(x-r,y-r/4);g.closePath();g.strokeStyle=bg;g.lineWidth=3;g.stroke();g.fill()}
+const used=[],put=(n,x,y,c,z,b)=>{if(x<-20||y<0||x>w+20||y>h+20)return;const q=n.length*z*.5;for(const u of used)if(Math.abs(u[0]-x)<u[2]+q&&Math.abs(u[1]-y)<z+3)return;used.push([x,y,q]);tag(n,x,y,c,bg,z,b);return true}
+if(V.s<.055)for(const [n,b] of I.gus)put(n,X(b[0]/2+b[2]/2),Y(b[1]/2+b[3]/2),ink,V.s<.02?13:16,true)
+if(V.s>.035)for(const [n,p] of I.stl){const x=X(p[0]),y=Y(p[1]);if(x<-20||y<-20||x>w+20||y>h+20||!put(n,x,y+17,ink,V.s>.1?14:12,true))continue;g.fillStyle=bg;g.beginPath();g.arc(x,y,V.s>.1?6.5:4.5,0,7);g.fill();g.fillStyle=ink;g.beginPath();g.arc(x,y,V.s>.1?4.5:3,0,7);g.fill()}
+for(const [x,y,a] of RIV)if(V.s<.2)rot('한강',X(x),Y(y),a,css('--wtx'),V.s<.02?11:15)
+if(V.s>.2)for(const D of L)for(const [n,m,p] of D.roads){if(!m&&V.s<.42)continue;const i=Math.min(p.length-4,Math.floor(p.length/4)*2),x=X((p[i]+p[i+2])/2),y=Y((p[i+1]+p[i+3])/2);if(x<-40||y<-20||x>w+40||y>h+20||used.some(u=>Math.abs(u[0]-x)<u[2]+n.length*6&&Math.abs(u[1]-y)<18))continue;used.push([x,y,n.length*6]);let a=-Math.atan2(p[i+3]-p[i+1],p[i+2]-p[i]);if(a>Math.PI/2)a-=Math.PI;if(a<-Math.PI/2)a+=Math.PI;rot(n,x,y,a,lbl,12)}
+for(const r of reviews){const x=X(r.x),y=Y(r.y);g.fillStyle=ink;g.beginPath();g.arc(x,y-9,8,0,7);g.fill();g.beginPath();g.moveTo(x-5,y-4);g.lineTo(x,y+3);g.lineTo(x+5,y-4);g.fill();g.fillStyle=bg;g.fillRect(x-4,y-11,8,1.6);g.fillRect(x-4,y-7.6,5,1.6)}
+if(pin){const x=X(pin.x),y=Y(pin.y),c=pin.c?`var(${zone(tot(pin.c))[1]})`:'';g.beginPath();g.arc(x,y,200*V.s,0,7);g.fillStyle=ink;g.globalAlpha=.08;g.fill();g.globalAlpha=1;g.strokeStyle=ink;g.lineWidth=1.5;g.setLineDash([5,5]);g.stroke();g.setLineDash([])
+g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=8;g.shadowOffsetY=3;g.fillStyle=ink;g.beginPath();g.arc(x,y-24,14,Math.PI*.83,Math.PI*.17);g.quadraticCurveTo(x+6,y-8,x,y);g.quadraticCurveTo(x-6,y-8,x-13,y-19);g.fill();g.restore();g.fillStyle=c?css(c.slice(4,-1)):bg;g.beginPath();g.arc(x,y-24,8,0,7);g.fill()}}
+const restyle=()=>{cc.clear();if(I){heatAll();for(const D of C.values())heatOf(D);draw()}}
+const clamp=()=>{V.s=Math.max(.008,Math.min(1.4,V.s));V.x=Math.max(-4500,Math.min(33500,V.x));V.y=Math.max(-6000,Math.min(25500,V.y))}
+function zoomAt(f,cx=cv.clientWidth/2,cy=cv.clientHeight/2){const wx=V.x+(cx-cv.clientWidth/2)/V.s,wy=V.y-(cy-cv.clientHeight/2)/V.s;V.s*=f;clamp();V.x=wx-(cx-cv.clientWidth/2)/V.s;V.y=wy+(cy-cv.clientHeight/2)/V.s;clamp();draw(ps.size>1)}
+const ps=new Map;let moved=0
+cv.addEventListener('pointerdown',e=>{if(!ps.size)moved=0;ps.set(e.pointerId,[e.offsetX,e.offsetY]);try{cv.setPointerCapture(e.pointerId)}catch{}})
+cv.addEventListener('pointermove',e=>{const o=ps.get(e.pointerId);if(!o)return;const n=[e.offsetX,e.offsetY];if(ps.size===1){moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);V.x-=(n[0]-o[0])/V.s;V.y+=(n[1]-o[1])/V.s;clamp();draw(true)}else{moved+=99;const b=[...ps].find(p=>p[0]!==e.pointerId)[1],a=Math.hypot(o[0]-b[0],o[1]-b[1]),c=Math.hypot(n[0]-b[0],n[1]-b[1]);if(a>5)zoomAt(c/a,(n[0]+b[0])/2,(n[1]+b[1])/2)}ps.set(e.pointerId,n)})
+cv.addEventListener('pointerup',e=>{const was=ps.size;ps.delete(e.pointerId);if(was>1)draw();if(was===1&&moved<9&&I){$('sug').hidden=true;pick(V.x+(e.offsetX-cv.clientWidth/2)/V.s,V.y-(e.offsetY-cv.clientHeight/2)/V.s)}})
+cv.addEventListener('pointercancel',e=>{ps.delete(e.pointerId);draw()})
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY/400),e.offsetX,e.offsetY)},{passive:false})
+$('zi').onclick=()=>zoomAt(1.6);$('zo').onclick=()=>zoomAt(1/1.6)
+const near=(a,x,y,r,w)=>{let n=0,k=0,b=1e9,bi=-1;for(let i=0;i<a[0].length;i++){const d=Math.hypot(a[0][i]-x,a[1][i]-y);if(d<=r){n++;k+=w?w[i]:1}if(d<b){b=d;bi=i}}return{n,k,d:Math.round(b),i:bi}}
+const m10=d=>d<1000?Math.max(10,Math.round(d/10)*10)+'m':(d/1000).toFixed(1)+'km'
+function cellAt(D,x,y){let b=null,bd=1e9;for(const c of D.cells){const d=(c[0]-x)**2+(c[1]-y)**2;if(d<bd){bd=d;b=c}}return[b,Math.sqrt(bd)]}
+let turn=0;async function pick(x,y,name,note,move,gi){const my=++turn,g=gi??guAt(x,y);if(move){V.x=x;V.y=y;V.s=Math.max(V.s,.34);if(innerWidth<820)V.y-=cv.clientHeight*.2/V.s;clamp();draw()}
+if(g<0)pin={x,y,g,c:null,name:name||'이 자리',note};else{const D=await load(g);if(!D||my!==turn)return;const [c,d]=cellAt(D,x,y);pin={x,y,g,D,c:d<110?c:null,name:name||(d<110?c[9]+' 근처':'이 자리'),note};if(g!==cur)mark(g)}report();say();draw()}
+function facts(p){const D=p.D;return{l:near(D.lamp,p.x,p.y,100),c:near(D.cctv,p.x,p.y,100,D.cctv[2]),n:near(D.night,p.x,p.y,100),v:near(D.conv,p.x,p.y,200),k:near(D.kj,p.x,p.y,200)}}
+function lines(p){const f=facts(p),s=S(p.c),lamp=f.l.n,o=[]
+const [,,hl,hc]=I.gus[p.g],[ml,mc]=I.med,few=n=>Math.max(1,Math.round(n/3)),A=hl?lamp>=ml?2:lamp>=few(ml)?1:0:null,B=hc?f.c.n>=mc?2:f.c.n>=few(mc)?1:0:null
+const nm=['적어요','적은 편이에요','넉넉해요'],both=A!=null&&B!=null,worst=both?Math.min(A,B):A??B??1
+const head=both?(A===B?'보안등과 CCTV가 '+(A===0?'모두 ':'')+nm[A]:A<B?'골목 보안등이 '+nm[A]:'CCTV가 '+nm[B]):A!=null?'골목 보안등이 '+nm[A]:B!=null?'CCTV가 '+nm[B]:'보안등과 CCTV 자료가 없어요'
+o.push([['--bad','--mid','--ok'][worst],head,`100m 안에 ${hl?`보안등 ${lamp}곳`:'보안등은 자료 없음'}, ${hc?`CCTV ${f.c.n}곳(카메라 ${f.c.k}대)`:'CCTV는 자료 없음'}. 서울 골목 중간값은 ${ml}곳, ${mc}곳`+(hl&&lamp<3?'. 단지나 큰길 조명은 집계에 없어요':'')])
+o.push(f.n.n>=5?['--bad','유흥가가 바로 옆이라 밤 소음을 조심하세요',`100m 안에 주점·노래방 ${f.n.n}곳`]:f.n.n>0?['--mid','가까이에 주점이나 노래방이 있어요',`100m 안에 ${f.n.n}곳, 가장 가까운 곳 ${m10(f.n.d)}`]:['--ok','100m 안에 주점·노래방이 없어요',`가장 가까운 곳은 ${m10(f.n.d)}. 정숙 점수 ${s.q}점`])
+const kn=f.k.i>=0&&f.k.d<=1000;o.push([f.v.d<=150?'--ok':f.v.d<=300?'--mid':'--bad',`편의점 ${m10(f.v.d)}`+(kn?`, 안심지킴이집 ${m10(f.k.d)}`:''),`200m 안에 편의점 ${f.v.n}곳`+(kn?`. ${p.D.kj[2][f.k.i]?`가까운 지킴이집은 ${p.D.kj[2][f.k.i]} `:''}(직선거리)`:' (직선거리). 1km 안에 확인된 안심지킴이집은 없어요')])
+return{o,f}}
+function bars(s){return[['안전',s.a],['정숙',s.q],['생활 편의',s.v]].map(([n,v])=>{const r=el('div','bar');r.append(el('span','',n));const t=el('div'),i=el('i');i.style.cssText=`width:${v}%;background:var(${zone(v)[1]})`;t.append(i);r.append(t,el('b','',v));return r})}
+function report(){const h=$('sheet');h.replaceChildren();h.hidden=!pin;if(!pin)return;const t=el('div','top');t.append(el('h2','',pin.name));const x=el('button','alt','닫기');x.onclick=()=>{pin=null;report();say();draw()};t.append(x);h.append(t);h.scrollTop=0
+if(pin.note)h.append(el('p','note',pin.note))
+if(!pin.c){h.append(el('p','','이 자리는 점수를 낼 만한 데이터가 없어요. 산, 하천, 철도이거나 서울 밖일 수 있어요. 색이 칠해진 골목을 눌러보세요.'));return}
+const v=tot(pin.c),z=zone(v),all=I.sample.filter(c=>tot(c)>v).length/I.sample.length*100,b=el('div','big'),n=el('b','',v);n.style.color=`var(${z[1]})`;const r=el('div'),st=el('strong','',`${z[0]} · ${night?'밤':'낮'} 기준`);const low=[['안전','a'],['정숙','q'],['생활 편의','v']].filter(k=>S(pin.c)[k[1]]<45).map(k=>k[0]);r.append(st);if(low.length&&v>=45){const e=el('span','',`단, ${low.join('·')} 점수는 낮아요`);e.style.cssText='color:var(--bad);display:block;font-weight:600';r.append(e)}r.append(el('span','',`서울 골목 상위 ${Math.max(1,Math.round(all))}% · ${I.gus[pin.g][0]} ${I.dongs[pin.c[8]][0]} · ${types[pin.c[7]]}`));b.append(n,r);h.append(b,...bars(S(pin.c)))
+const {o,f}=lines(pin);h.append(el('h3','','3줄 요약'));const ol=el('ol','three');for(const [c,a,d] of o){const li=el('li'),i=el('i','dot');i.style.background=`var(${c})`;li.append(i,el('span','',a),el('small','',d));ol.append(li)}h.append(ol)
+const nr=reviews.filter(q=>Math.hypot(q.x-pin.x,q.y-pin.y)<200);if(nr.length){h.append(el('h3','',`200m 안의 거주 제보 ${nr.length}건`));for(const q of nr.slice(0,5))h.append(rv(q))}
+h.append(el('h3','','계약 전 체크리스트'));const ck=el('div','check'),L=[]
+const [,,hl,hc]=I.gus[pin.g];L.push(!hl||f.l.n<I.med[0]?'밤 10시 이후 역에서 집까지 직접 걸어보기':'집 앞 보안등이 실제로 켜지는지 밤에 확인하기');if(f.n.n)L.push('금·토요일 밤에 창문을 열고 소음 들어보기');else L.push('창문을 닫았을 때와 열었을 때 소음 비교하기');if(!hc||f.c.n<I.med[1])L.push('건물 현관과 복도에 CCTV가 있는지 물어보기');L.push('공동현관 잠금장치와 창문 방범창 확인하기','등기부등본과 전입신고 가능 여부 확인하기')
+for(const t of L){const l=el('label'),i=el('input');i.type='checkbox';l.append(i,el('span','',t));ck.append(l)}h.append(ck)
+h.append(el('p','note','공공데이터로 계산한 상대 점수예요. 범죄 건수나 실측 소음이 아닙니다.'))}
+const norm=s=>s.toLowerCase().replace(/서울(특별시|시)?/g,'').replace(/\s+/g,'')
+function guOf(q){for(let i=0;i<I.gus.length;i++){const n=I.gus[i][0],k=q.indexOf(n);if(k<0||/^\s*(청|역)/.test(q.slice(k+n.length))||(k>0&&/[가-힣]/.test(q[k-1])&&!/서울(특별시|시)?$/.test(q.slice(0,k))))continue;return[i,q.slice(0,k)+' '+q.slice(k+n.length)]}return[-1,q]}
+function hit(D,j,k,na,nb){const v=(j?D.jibun:D.road)[k];if(!v)return null;if(na==null){const i=Math.floor(v.length/8)*4;return{x:v[i+2],y:v[i+3],name:k,note:'번지 없이 찾아 가운데 지점으로 계산했어요.'}}let best=0,bs=1e9;for(let i=0;i<v.length;i+=4){const s=Math.abs(v[i]-na)*(j?100:1)+Math.abs(v[i+1]-nb)*(j?1:.05)+(!j&&(v[i]-na)%2?3:0);if(s<bs){bs=s;best=i}}if(bs>=(j?500:40))return null;const t=k+' '+v[best]+(v[best+1]?'-'+v[best+1]:'');return{x:v[best+2],y:v[best+3],exact:!bs,name:bs?k+' '+na+(nb?'-'+nb:''):t,note:bs?'정확한 번지가 데이터에 없어 가장 가까운 '+t+' 위치로 계산했어요.':undefined}}
+function find(q){const [gf,q2]=guOf(q),n=norm(q2),o=[],gn=i=>I.gus[i][0];if(!n)return gf<0?[]:[{t:gn(gf),s:'구 전체 보기',gu:gf}]
+const ord=gf>=0?[gf]:I.gus.map((_,i)=>i).sort((a,b)=>(b===cur)-(a===cur)),full=n.match(/^(.+(?:로|길))(\d+)(?:-(\d+))?(?:번지)?$/)||n.match(/^(.+(?:동|가|산))(\d+)(?:-(\d+))?(?:번지)?$/)
+if(full){const na=+full[2],nb=+(full[3]||0);for(const g of ord)for(const j of [0,1])for(const k of I.names[g][j]){if(norm(k)!==full[1])continue;const D=C.get(g);if(D){const h=hit(D,j,k,na,nb);if(h)o.push({t:h.name,s:h.exact?gn(g)+(j?' 지번 주소':' 도로명 주소'):gn(g)+', 가장 가까운 주소로 안내',h,g,e:h.exact})}else o.push({t:k+' '+na+(nb?'-'+nb:''),s:gn(g)+'에서 찾기',z:[j,k,na,nb],g})}o.sort((a,b)=>(b.e?1:0)-(a.e?1:0))}
+for(const [k,p] of I.stl)if(k.startsWith(n)&&(gf<0||p[2]===gf)&&o.length<8)o.push({t:k,s:gn(p[2])+' 지하철역 부근',h:{x:p[0],y:p[1],name:k},g:p[2]})
+if(!full){for(const d of I.dongs)if(norm(d[0]).startsWith(n)&&(gf<0||d[1]===gf)&&o.length<12)o.push({t:d[0],s:gn(d[1])+' 행정동 가운데쯤',h:{x:d[9],y:d[10],name:d[0],note:'번지 없이 찾아 동 가운데 지점으로 계산했어요.'},g:d[1]})
+for(const g of ord)for(const j of [0,1])for(const k of I.names[g][j])if(o.length<16&&norm(k).startsWith(n)&&!o.some(x=>x.t===k&&x.g===g))o.push({t:k,s:gn(g)+(j?' 동 가운데쯤. 번지를 더 적으면 정확해요':' 길 가운데쯤. 건물번호를 더 적으면 정확해요'),z:[j,k],g})}
+for(const g of ord){const D=C.get(g);if(!D)continue;for(const [k,a] of D.bld){if(o.length>=16)break;if(!norm(k).includes(n))continue;const m=a.match(/^(.+) (\d+)(?:-(\d+))?$/),h=m&&hit(D,0,m[1].replace(/\s/g,''),+m[2],+(m[3]||0));if(h&&h.exact)o.push({t:k,s:gn(g)+' '+a,h:{x:h.x,y:h.y,name:k},g})}}
+return o}
+async function choose(o){const u=$('sug');$('q').value=o.t;$('qx').hidden=false;$('q').blur();u.hidden=true;if(o.gu!=null){$('gs').value=o.gu;$('gs').onchange({target:$('gs')});return}let h=o.h;if(!h){const D=await load(o.g);if(!D)return;h=hit(D,...o.z);if(!h){u.replaceChildren(el('li','note',I.gus[o.g][0]+'의 '+o.z[1]+'에서 그 번지를 찾지 못했어요. 번지를 확인하거나 길 이름만 적어보세요.'));u.hidden=false;return}}pick(h.x,h.y,h.name,h.note,true,o.g)}
+function suggest(){const u=$('sug'),v=$('q').value;$('qx').hidden=!v;u.replaceChildren();u.hidden=!v.trim();if(!I||!v.trim())return;const r=find(v);if(!r.length)u.append(el('li','note','찾지 못했어요. ‘관악구 신림로 300’, ‘가리봉동 122-21’, ‘신림역’처럼 적어보세요. 건물 이름은 그 구를 연 뒤에 찾을 수 있어요.'));for(const k of r){const li=el('li'),b=el('button','',k.t);b.type='button';b.append(el('small','',k.s));b.onclick=()=>choose(k);li.append(b);u.append(li)}}
+$('q').oninput=suggest;$('q').onfocus=()=>{if($('q').value)suggest()};$('find').onsubmit=e=>{e.preventDefault();const r=I?find($('q').value):[];r.length?choose(r[0]):suggest()};$('qx').onclick=()=>{$('q').value='';suggest();$('q').focus()}
+function chips(){const c=$('chips');c.replaceChildren();const add=(t,on,f)=>{const b=el('button','chip',t);b.type='button';b.setAttribute('aria-pressed',on);b.onclick=()=>{f();const s=c.scrollLeft;chips();c.scrollLeft=s;restyle()};c.append(b)};for(const [k,t] of [['all','종합'],['a','안전'],['q','정숙'],['v','편의']])add(t,layer===k,()=>layer=k);for(const [k,t] of [['lamp','보안등'],['cctv','CCTV'],['night','주점·노래방']])add((show[k]?'✓ ':'')+t,show[k],()=>show[k]=!show[k])}
+function setNight(v){night=v;root.classList.toggle('day',!v);$('tN').setAttribute('aria-pressed',v);$('tD').setAttribute('aria-pressed',!v);restyle();report();recs()}
+$('tN').onclick=()=>setNight(true);$('tD').onclick=()=>setNight(false)
+function weights(){const p=$('pre');p.replaceChildren();for(const [k,w] of Object.entries(P)){const b=el('button','chip',k);b.setAttribute('aria-pressed',w.join()===W.join());b.onclick=()=>{W=[...w];saveW();weights()};p.append(b)}const s=$('sls');s.replaceChildren();['안전','정숙','생활 편의'].forEach((n,i)=>{const l=el('label','sl'),r=el('input'),o=el('b','',W[i]);r.type='range';r.min=0;r.max=100;r.step=5;r.value=W[i];r.id='w'+i;r.oninput=()=>{W=[...W];W[i]=+r.value;o.textContent=r.value;saveW();[...p.children].forEach(b=>b.setAttribute('aria-pressed',P[b.textContent].join()===W.join()))};l.append(el('span','',n),r,o);s.append(l)})}
+let wt;const saveW=()=>{store.set('w',W);clearTimeout(wt);wt=setTimeout(()=>{restyle();report();recs()},80)}
+function recs(){if(!I)return;const one=scope==='gu'&&cur>=0,s=$('sc');s.replaceChildren();for(const [k,n] of [['all','서울 전체'],['gu',cur>=0?I.gus[cur][0]+' 안에서':'구를 먼저 고르세요']]){const b=el('button','chip',n);b.setAttribute('aria-pressed',(k==='gu')===one);b.disabled=k==='gu'&&cur<0;b.onclick=()=>{scope=k;recs()};s.append(b)}
+$('recn').textContent=`${night?'밤':'낮'} 기준입니다. 무엇이 중요한지 고르면 순위가 바뀌어요.`;const W0=W[0]+W[1]+W[2]||1,ex=d=>{const s=S(d);return(s.a*W[0]+s.q*W[1]+s.v*W[2])/W0},r=I.dongs.filter(d=>(!one||d[1]===cur)&&d[8]>=20).map(d=>[ex(d),d]).sort((a,b)=>b[0]-a[0]);const u=$('ranks');u.replaceChildren(el('h3','',one?`${I.gus[cur][0]} ${r.length}개 동 순위`:`서울 ${r.length}개 동 중 상위 30곳`));r.slice(0,one?99:30).forEach(([v,d],i)=>{const b=el('button','rank'),n=el('span','n',Math.round(v)),q=S(d),G=I.gus[d[1]],m=[!G[2]&&'보안등',!G[3]&&'CCTV'].filter(Boolean);n.style.color=`var(${zone(Math.round(v))[1]})`;b.append(el('b','',i+1),el('span','t',G[0]+' '+d[0]),n,el('small','',`안전 ${Math.round(q.a)} · 정숙 ${Math.round(q.q)} · 편의 ${Math.round(q.v)} · ${types[d[7]]}`+(m.length?` · ${m.join('·')} 자료 없음`:'')));b.onclick=async()=>{go('map');const D=await load(d[1]);if(!D)return;const di=I.dongs.indexOf(d);let k=null;for(const c of D.cells)if(c[8]===di&&(!k||tot(c)>tot(k)))k=c;pick(k[0],k[1],k[9]+' 근처',`${d[0]}에서 점수가 가장 높은 골목이에요.`,true,d[1])};u.append(b)})}
+function go(p){for(const s of ['map','rec','say','info'])$(s).hidden=s!==p;for(const b of $('nav').children)b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(p==='map')draw();if(p==='rec')recs();if(p==='say')say();if(p==='info')own()}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){$('hi').hidden=true;go(b.dataset.p)}}
+$('look').onclick=()=>{$('hi').hidden=true;store.set('seen',1)};$('cta').onclick=()=>{$('hi').hidden=true;store.set('seen',1);$('q').focus()}
+const mine=()=>store.get('mine')||[]
+function rv(q){const d=el('div','rv'),r=el('div','row');r.append(el('b','',q.k));if(mine().includes(q.id)){const b=el('button','','내 제보 지우기');b.onclick=async()=>{b.disabled=true;try{await db.doc('reviews/'+q.id).delete()}catch{b.disabled=false;b.textContent='지우지 못했어요'}};r.append(b)}d.append(r);if(q.t)d.append(el('div','',q.t));d.append(el('small','',`${q.w} · ${q.d}`));return d}
+function say(){$('rw').textContent=pin&&pin.c?'제보할 위치: '+pin.name:'먼저 지도에서 제보할 골목을 눌러주세요.';const u=$('rl');u.replaceChildren(el('h3','',`최근 제보 ${reviews.length}건`));if(!reviews.length)u.append(el('p','note',db?'아직 제보가 없어요. 첫 제보를 남겨주세요.':'제보는 claude.ai에 로그인하고 이 앱에 참여 권한이 있을 때 보고 남길 수 있어요.'));reviews.slice(0,60).forEach(q=>u.append(rv(q)))}
+$('rf').onsubmit=async e=>{e.preventDefault();const m=$('rm');if(!pin||!pin.c){m.textContent='지도에서 위치를 먼저 골라주세요.';return}if(!db){m.textContent='지금은 저장할 수 없어요. 로그인과 참여 권한이 필요합니다.';return}const b=e.submitter;b.disabled=true;m.textContent='저장하는 중';const n=new Date,ds=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;try{const r=await db.collection('reviews').add({x:Math.round(pin.x),y:Math.round(pin.y),k:$('rk').value,t:$('rt').value.trim().slice(0,80),w:I.gus[pin.g][0]+' '+pin.c[9]+' 근처',d:ds,at:Date.now()});store.set('mine',[...mine(),r.id]);$('rt').value='';m.textContent='지도에 표시했어요. 고맙습니다.';say()}catch{m.textContent='저장하지 못했어요. 이 앱에 참여 권한이 있는지 확인해 주세요.'}b.disabled=false}
+$('sf').onsubmit=async e=>{e.preventDefault();const m=$('sm');if(!db||!uid){m.textContent='지금은 신청할 수 없어요. 로그인과 참여 권한이 필요합니다.';return}try{await db.doc('signups/'+uid).set({email:$('se').value.trim(),area:$('sg').value.trim(),at:Date.now()});m.textContent='신청했어요. 다시 신청하면 새 내용으로 바뀝니다.';own()}catch{m.textContent='신청하지 못했어요. 참여 권한이 있는지 확인해 주세요.'}}
+let isOwner=false;async function own(){if(!isOwner||!db)return;try{const [v,s]=await Promise.all([db.collection('visits').limit(1000).get(),db.collection('signups').limit(1000).get()]);$('own').hidden=false;$('ows').textContent=`방문 ${v.size}명, 사전 알림 ${s.size}명`+(v.size?`, 전환율 ${Math.round(s.size/v.size*100)}% (목표 15%)`:'')+(v.size<100?'. 방문 100명이 넘은 뒤 판단하세요. 로그인하지 않은 방문자는 집계되지 않습니다.':'')}catch{}}
+async function connect(){if(!window.claude?.use)return;const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d)return;db=d;say()
+const s=o=>typeof o==='string'?o:'';db.collection('reviews').orderBy('at','desc').limit(300).onSnapshot(q=>{reviews=q.docs.map(x=>{const v=x.data();return{id:x.id,x:+v.x,y:+v.y,k:s(v.k).slice(0,30),t:s(v.t).slice(0,80),w:s(v.w).slice(0,40),d:s(v.d).slice(0,10)}}).filter(v=>isFinite(v.x)&&isFinite(v.y));say();if(pin){const h=$('sheet'),y=h.scrollTop;report();h.scrollTop=y}draw()},()=>{})
+if(!u)return;try{isOwner=!!(await u.isOwner());uid=await u.id();if(uid&&!isOwner){const r=db.doc('visits/'+uid),q=await r.get();if(!q.exists&&!q.metadata.fromCache)await r.set({at:Date.now()})}own()}catch{}}
+async function boot(){chips();weights();restyle();if(store.get('seen'))$('hi').hidden=true
+try{const r=await fetch('index.json');if(!r.ok)throw 0;const q=await r.json();q.sample=q.sample.map(k=>[0,0,...k]);q.stl=Object.entries(q.st).sort((a,b)=>b[1][3]-a[1][3]);for(const k of q.ov)ovm.set(k[0]+','+k[1],k[7]);I=q}catch{toast('데이터를 불러오지 못했어요. 새로고침해 주세요.');return}
+toast('');I.gus.forEach((k,i)=>{const o=el('option','',k[0]);o.value=i;$('gs').append(o)});$('nc').textContent=I.n.toLocaleString();const ms=i=>I.gus.filter(k=>!k[i]).map(k=>k[0]).join(', ');$('miss').textContent=[ms(2)&&`${ms(2)}는 보안등 자료를`,ms(3)&&`${ms(3)}는 CCTV 자료를`].filter(Boolean).join(', ')+' 구하지 못했거나 공개된 파일이 부실해, 그 항목에 서울 중간값을 넣어 계산했습니다. 이 구들의 안전 점수는 덜 정확합니다. 마포구 보안등은 공개 파일에 좌표가 없어 주소로 위치를 추정했고, 약 18%는 찾지 못해 실제보다 적게 나옵니다.';restyle();seoul();recs();connect()}
+const ro=new ResizeObserver(draw);ro.observe(cv);document.fonts?.ready.then(draw);boot()
+}
+</script>
+</body></html>
